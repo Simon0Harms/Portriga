@@ -11,6 +11,7 @@ const { createAccounts } = require('./accounts');
 const { createRanking, periodKey, PERIODS } = require('./ranking');
 const { createAdmins } = require('./admins');
 const { createAnnouncer } = require('./announce');
+const { createCollections } = require('./collections');
 
 // ---- Zentrale Konfiguration (config.js) ----
 const { loadConfig, dataDirOf } = require('./config');
@@ -90,6 +91,7 @@ const accounts = createAccounts({
   announceRoom: announcer.room, announceLink: announcer.link,
   // Gelöschtes Konto: offene Verbindungen sofort abmelden (Sitze bleiben als Gast bestehen).
   onUserDeleted: (id) => {
+    collections.removeUser(id);
     for (const c of wss.clients) {
       if (c.account && c.account.id === id) { c.account = null; send(c, { type: 'account', user: null }); }
     }
@@ -102,6 +104,9 @@ const accounts = createAccounts({
   },
 });
 accounts.mount(app, express, BASE);
+// ---- Sammlungen für Offline-Spiele (siehe collections.js) – vor accounts.start(), das Konten löschen kann ----
+const collections = createCollections({ dataDir: dataDirOf(CONFIG), accounts });
+collections.mount(app, express, BASE);
 accounts.start();
 
 // ---- Spielmodi & Rangliste (Issue #8) ----

@@ -1,0 +1,36 @@
+/* Sammlungen (Offline-Spiele) – ergänzt style.css */
+.col-page main{max-width:820px;margin:0 auto;padding:14px 14px 60px}
+.col-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:rgba(0,0,0,.35)}
+.col-head .lang-toggle{margin-left:auto}
+#sync.bad{color:#ffb0b8;font-weight:600}
+.col-page .panel{width:100%;margin-bottom:14px;padding:18px;backdrop-filter:none}
+.col-page h1{font-size:1.6rem;overflow-wrap:anywhere;letter-spacing:0}
+.col-page .hint{color:#a9c4bd}
+.col-page button.link{color:#7fd6c4}
+.col-page button.danger{background:none;border-color:#ff8d9a;color:#ffb0b8}
+.col-page button:disabled{opacity:.45;cursor:default}
+.col-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,.2)}
+.col-tabs button{background:none;border:none;border-bottom:3px solid transparent;border-radius:8px 8px 0 0}
+.col-tabs button[aria-pressed=true]{background:rgba(0,0,0,.3);border-bottom-color:var(--gold);font-weight:700}
+.col-list{list-style:none;padding:0;margin:.5em 0}
+.col-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:.55em .7em;margin:.35em 0;border-radius:9px;background:rgba(255,255,255,.06)}
+.col-list .grow{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.col-list .hint{display:block}
+.col-list button{padding:.4em .7em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:.5em 0}
+.chips button{border-radius:20px;max-width:100%;overflow-wrap:anywhere}
+.col-page .scroll{overflow-x:auto}
+.col-page .ranking td,.col-page .ranking th{text-align:right;white-space:nowrap}
+.col-page .ranking .nm{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:90px}
+.col-page .ranking .rk{text-align:left}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) 92px 56px;gap:8px 12px;align-items:center}
+.entry .nm{overflow-wrap:anywhere}
+.entry input{margin:0;text-align:center}
+.entry input.pending{border-color:var(--gold)}
+.entry .pts{text-align:right;font-weight:700}
+.pos{color:#7fe3a0}.neg{color:#ff9aa5}
+.gh{display:flex;justify-content:space-between;gap:12px}
+.gh b.big{font-size:2rem;color:var(--gold);line-height:1.1}
+.gold{color:var(--gold)}
+.spread{justify-content:space-between;flex-wrap:wrap}
+.warn{color:#ffb0b8}

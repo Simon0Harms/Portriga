@@ -22,6 +22,17 @@ Beim Erstellen eines Raums wählt der Host den Modus (in der Lobby jederzeit än
   Optional (bei der Registrierung oder in den Konto-Einstellungen) schreibt der Matrix-Bot dir im privaten Chat,
   sobald sich dein Ranglistenplatz ändert – auch wenn du von anderen überholt wirst.
 
+## Sammlungen für Offline-Spiele
+Angemeldete Benutzer schreiben am Tisch gespielte Partien unter `sammlungen.html` mit (Startseite → „📒 Meine Sammlungen“):
+- Beliebig viele **private Sammlungen** (z. B. Familie, Verein) mit eigenen Spielern, eigenem Archiv und eigener Statistik.
+- **Teilen** per Benutzername: Freigegebene Konten legen Spieler an, starten Spiele und tragen gleichzeitig Ergebnisse ein;
+  Änderungen erscheinen sofort auf allen Geräten (Server-Sent Events).
+- **Abschließen** legt ein vollständig eingetragenes Spiel ins Archiv. Die Statistik wird aus dem Archiv berechnet (gesamt und je Jahr).
+- Nur der Besitzer darf umbenennen, teilen, löschen und archivierte Spiele korrigieren. Wird sein Konto gelöscht, geht eine
+  geteilte Sammlung an das am längsten freigegebene Mitglied über, eine nicht geteilte wird gelöscht.
+
+Daten: `data/collections/<id>.json`. Mit der öffentlichen Rangliste haben Sammlungen nichts zu tun.
+
 ## Umgesetzte Regeln
 - 2 Skatblätter = 64 Karten (jede Karte doppelt), 2–7 Spieler; mit der **alternativen Variante** mehr (Standard-Limit 63, per `game.maxPlayers` einschränkbar).
 - Rundenfolge der Kartenanzahl pro Spieler: **1→7 aufsteigend, dann 8 genau *N*-mal (N = Spieleranzahl), dann 7→1 absteigend.** Geber wandert pro Runde im Uhrzeigersinn.
@@ -49,6 +60,7 @@ server.js          Express + WebSocket, Räume, Bot-Steuerung, Reconnect
 accounts.js        Benutzerkonten: Registrierung per Matrix-DM, Login, Sessions
 announce.js        Ankündigung neuer öffentlicher/Ranglisten-Spiele im Matrix-Raum
 ranking.js         Rangliste für Ranglisten-Räume (data/ranking.json)
+collections.js     Sammlungen für Offline-Spiele (data/collections/)
 admins.js          Admin-Rolle (data/admins.json), admin-cli.js = Verwaltung per Terminal
 config.js          Laden der Konfiguration (config.json + ENV)
 public/            Frontend (index.html, style.css, app.js) + regeln.html (eigenständige Regelseite)
@@ -361,6 +373,17 @@ When creating a room, the host chooses the mode (changeable in the lobby at any 
   Optionally (at registration or in the account settings) the Matrix bot messages you in your private chat
   whenever your ranking position changes – including when others overtake you.
 
+## Collections for offline games
+Signed-in users record games played at the table at `sammlungen.html` (home page → “📒 My collections”):
+- Any number of **private collections** (e.g. family, club), each with its own players, archive and statistics.
+- **Sharing** by username: accounts with access add players, start games and enter results at the same time;
+  changes appear on all devices immediately (server-sent events).
+- **Finishing** moves a completely entered game to the archive. Statistics are computed from the archive (overall and per year).
+- Only the owner can rename, share, delete and correct archived games. If the owner's account is deleted, a shared
+  collection passes to the longest-standing member; an unshared one is deleted.
+
+Data: `data/collections/<id>.json`. Collections are unrelated to the public leaderboard.
+
 ## Implemented rules
 - 2 Skat decks = 64 cards (each card twice), 2–7 players; more with the **alternative variant** (default limit 63, restrictable via `game.maxPlayers`).
 - Sequence of cards per player per round: **1→7 ascending, then 8 exactly *N* times (N = number of players), then 7→1 descending.** The dealer moves clockwise each round.
@@ -388,6 +411,7 @@ server.js          Express + WebSocket, rooms, bot control, reconnect
 accounts.js        user accounts: registration via Matrix DM, login, sessions
 announce.js        announcement of new public/ranked games in the Matrix room
 ranking.js         leaderboard for ranked rooms (data/ranking.json)
+collections.js     collections for offline games (data/collections/)
 admins.js          admin role (data/admins.json), admin-cli.js = management via terminal
 config.js          configuration loading (config.json + ENV)
 public/            frontend (index.html, style.css, app.js) + regeln.html (standalone rules page)

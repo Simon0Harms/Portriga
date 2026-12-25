@@ -624,7 +624,7 @@ function createAccounts(opts) {
 
   return {
     enabled, mount, start, stop, processInbox, handleInbound, notifyRankChanges,
-    userFromReq, isRegisteredName, usernameAvailable, publicUser,
+    userFromReq, userById, userByName, isRegisteredName, usernameAvailable, publicUser,
     paths: { DB_FILE, INBOX, OUTBOX },
     _db: () => db,
   };
