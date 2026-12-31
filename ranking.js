@@ -2,10 +2,10 @@
 /* Rangliste für Ranglisten-Räume (Issue #8).
  * Persistiert pro Konto: Wertungspunkte, Spiele, Siege, Punktesumme, Bestwert.
  * Wertung je Spiel: (Punkte - Punkte des Letzten) * Spieleranzahl / 10; der Letzte erhält 0.
- * Zeiträume: ewig (all), laufendes Jahr (year), laufender Monat (month) und laufende Woche (week,
- * ISO-8601, Mo–So). Werte liegen je Konto unter p.years['JJJJ'], p.months['JJJJ-MM'] bzw.
- * p.weeks['JJJJ-Www'] (Serverzeit); Spiele vor Einführung
- * der Zeiträume zählen nur in der ewigen Rangliste.
+ * Zeiträume: ewig (all), laufendes Jahr (year), laufender Monat (month), laufende Woche (week,
+ * ISO-8601, Mo–So) und heute (day). Werte liegen je Konto unter p.years['JJJJ'], p.months['JJJJ-MM'],
+ * p.weeks['JJJJ-Www'] bzw. p.days['JJJJ-MM-TT'] (Serverzeit); Spiele vor Einführung
+ * eines Zeitraums fehlen in diesem.
  * Datei: <dataDir>/ranking.json (atomar per tmp + rename geschrieben). */
 const fs = require('fs');
 const path = require('path');
@@ -16,13 +16,14 @@ function gameRating(score, lastScore, playerCount) {
   return round1((score - lastScore) * playerCount / 10);
 }
 
-const PERIODS = ['all', 'year', 'month', 'week'];
+const PERIODS = ['all', 'year', 'month', 'week', 'day'];
 const pad2 = n => String(n).padStart(2, '0');
 /** Schlüssel des Zeitraums, in den der Zeitpunkt ts fällt (all -> null). */
 function periodKey(period, ts = Date.now()) {
   const d = new Date(ts);
   if (period === 'year') return String(d.getFullYear());
   if (period === 'month') return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  if (period === 'day') return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   if (period === 'week') {
     // ISO-8601: Woche mit dem Donnerstag bestimmt das Jahr; Woche 1 enthält den 4. Januar
     const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -68,6 +69,7 @@ function createRanking(opts) {
     if (period === 'year') return (p.years && p.years[key]) || null;
     if (period === 'month') return (p.months && p.months[key]) || null;
     if (period === 'week') return (p.weeks && p.weeks[key]) || null;
+    if (period === 'day') return (p.days && p.days[key]) || null;
     return p;
   }
   function sorted(period = 'all', key = periodKey(period)) {
@@ -96,11 +98,12 @@ function createRanking(opts) {
       const won = r.score === top;   // Gleichstand an der Spitze: alle gelten als Sieger
       const rating = gameRating(r.score, last, n);
       addResult(p, r.score, won, rating);
-      const y = periodKey('year', now), m = periodKey('month', now), w = periodKey('week', now);
-      p.years = p.years || {}; p.months = p.months || {}; p.weeks = p.weeks || {};
+      const y = periodKey('year', now), m = periodKey('month', now), w = periodKey('week', now), t = periodKey('day', now);
+      p.years = p.years || {}; p.months = p.months || {}; p.weeks = p.weeks || {}; p.days = p.days || {};
       addResult(p.years[y] || (p.years[y] = emptyStats()), r.score, won, rating);
       addResult(p.months[m] || (p.months[m] = emptyStats()), r.score, won, rating);
       addResult(p.weeks[w] || (p.weeks[w] = emptyStats()), r.score, won, rating);
+      addResult(p.days[t] || (p.days[t] = emptyStats()), r.score, won, rating);
       p.lastPlayed = now;
     }
     save();
@@ -116,7 +119,7 @@ function createRanking(opts) {
   }
 
   /** Sortiert: Wertung, dann Siege, dann Ø-Punkte, dann Spiele.
-   * period: 'all' | 'year' | 'month' | 'week'; key optional (z. B. '2026' / '2026-09' / '2026-W39'), Standard = laufender Zeitraum. */
+   * period: 'all' | 'year' | 'month' | 'week' | 'day'; key optional (z. B. '2026' / '2026-09' / '2026-W39' / '2026-09-25'), Standard = laufender Zeitraum. */
   function top(limit = 50, period = 'all', key) {
     if (!PERIODS.includes(period)) period = 'all';
     const k = period === 'all' ? null : (key || periodKey(period));

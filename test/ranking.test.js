@@ -44,12 +44,14 @@ r.recordGame([
 ]);
 assert.deepStrictEqual(r.top().map(p => [p.username, p.rating]), [['Cleo', 21], ['Dirk', 18], ['Anna', 6], ['Emil', 0]]);
 
-// Zeiträume: ewig / Jahr / Monat / Woche
+// Zeiträume: ewig / Jahr / Monat / Woche / Tag
 const { periodKey } = require('../ranking');
 assert.match(periodKey('year'), /^\d{4}$/);
 assert.match(periodKey('month'), /^\d{4}-\d{2}$/);
 assert.strictEqual(periodKey('all'), null);
 assert.match(periodKey('week'), /^\d{4}-W\d{2}$/);
+assert.strictEqual(periodKey('day', new Date(2026, 0, 5, 0, 0).getTime()), '2026-01-05');
+assert.strictEqual(periodKey('day', new Date(2026, 11, 31, 23, 59).getTime()), '2026-12-31');
 // ISO-Wochen an Jahresgrenzen
 assert.strictEqual(periodKey('week', new Date(2026, 0, 1).getTime()), '2026-W01');
 assert.strictEqual(periodKey('week', new Date(2027, 0, 1).getTime()), '2026-W53');
@@ -57,6 +59,8 @@ assert.strictEqual(periodKey('week', new Date(2024, 11, 30).getTime()), '2025-W0
 assert.strictEqual(periodKey('week', new Date(2026, 8, 25).getTime()), '2026-W39');
 assert.deepStrictEqual(r.top(50, 'week').map(p => p.username), ['Cleo', 'Dirk', 'Anna', 'Emil']);
 assert.strictEqual(r.top(50, 'week', '1999-W01').length, 0);
+assert.deepStrictEqual(r.top(50, 'day').map(p => p.username), ['Cleo', 'Dirk', 'Anna', 'Emil']);
+assert.strictEqual(r.top(50, 'day', '1999-01-01').length, 0);
 assert.deepStrictEqual(r.top(50, 'month').map(p => p.username), ['Cleo', 'Dirk', 'Anna', 'Emil']);
 assert.deepStrictEqual(r.top(50, 'year').map(p => p.username), ['Cleo', 'Dirk', 'Anna', 'Emil']);
 assert.strictEqual(r.top(50, 'year', '1999').length, 0);
@@ -70,6 +74,7 @@ assert.strictEqual(r.top(50, 'year', '1999').length, 0);
   r2.recordGame([{ accountId: 'x', username: 'Alt', score: 30 }, { accountId: 'y', username: 'Neu', score: 10 }]);
   const m = r2.top(50, 'month');
   assert.deepStrictEqual(m.map(p => [p.username, p.games, p.rating]), [['Alt', 1, 4], ['Neu', 1, 0]]);
+  assert.deepStrictEqual(r2.top(50, 'day').map(p => [p.username, p.games, p.rating]), [['Alt', 1, 4], ['Neu', 1, 0]]);
   assert.strictEqual(r2.top(50, 'all')[0].games, 4);
   fs.rmSync(d2, { recursive: true, force: true });
 }

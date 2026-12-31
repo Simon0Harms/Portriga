@@ -18,7 +18,7 @@ Beim Erstellen eines Raums wählt der Host den Modus (in der Lobby jederzeit än
 - **Rangliste** – ebenfalls gelistet, aber nur für angemeldete Konten und ohne Bots. Das Endergebnis wird in
   `<dataDir>/ranking.json` gespeichert (Wertung, Spiele, Siege, Ø-Punkte, Bestwert). Sortiert wird nach Wertung: je Spiel
   `(Punkte − Punkte des Letzten) × Spieleranzahl / 10` (Letzter = 0), aufsummiert. und ist über „🏅 Rangliste“ bzw.
-  `GET /api/ranking` abrufbar. Setzt aktivierte Benutzerkonten voraus.
+  `GET /api/ranking` abrufbar (`?period=all|year|month|week|day`, Serverzeit). Setzt aktivierte Benutzerkonten voraus.
   Optional (bei der Registrierung oder in den Konto-Einstellungen) schreibt der Matrix-Bot dir im privaten Chat,
   sobald sich dein Ranglistenplatz ändert – auch wenn du von anderen überholt wirst.
 
@@ -369,7 +369,7 @@ When creating a room, the host chooses the mode (changeable in the lobby at any 
 - **Ranked** – also listed, but only for registered accounts and without bots. The final result is stored in
   `<dataDir>/ranking.json` (rating, games, wins, average points, best score). Sorted by rating: per game
   `(points − points of last place) × number of players / 10` (last place = 0), summed up. and is available via “🏅 Rangliste” or
-  `GET /api/ranking`. Requires user accounts to be enabled.
+  `GET /api/ranking` (`?period=all|year|month|week|day`, server time). Requires user accounts to be enabled.
   Optionally (at registration or in the account settings) the Matrix bot messages you in your private chat
   whenever your ranking position changes – including when others overtake you.
 

@@ -170,7 +170,7 @@ function renderRoomList(list){
     ul.appendChild(li);
   }
 }
-// Gewählter Zeitraum je Tabelle (ewig / laufendes Jahr / laufender Monat / laufende Woche)
+// Gewählter Zeitraum je Tabelle (ewig / laufendes Jahr / laufender Monat / laufende Woche / heute)
 const rankPeriod = { 'ranking-table':'all', 'home-ranking-table':'all', 'lobby-ranking-table':'all' };
 async function loadRanking(tableId = 'ranking-table', emptyId = 'ranking-empty'){
   const base = (typeof window.__BASE__ === 'string') ? window.__BASE__ : '';

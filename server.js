@@ -118,10 +118,11 @@ const MODE_LABEL = { private: 'Privat', public: 'Öffentlich', ranked: 'Ranglist
 const ranking = createRanking({ dataDir: dataDirOf(CONFIG), onRankChanges: (ch) => accounts.notifyRankChanges(ch) });
 // Admin-Rolle: wird per Terminal vergeben (node admin-cli.js), siehe admins.js.
 const admins = createAdmins({ dataDir: dataDirOf(CONFIG) });
-// ?period=all|year|month|week (Standard: all), optional ?key=JJJJ, JJJJ-MM bzw. JJJJ-Www für vergangene Zeiträume
+// ?period=all|year|month|week|day (Standard: all), optional ?key=JJJJ, JJJJ-MM, JJJJ-Www bzw. JJJJ-MM-TT für vergangene Zeiträume
 const rankingHandler = (req, res) => {
   const period = PERIODS.includes(req.query.period) ? req.query.period : 'all';
-  const re = period === 'year' ? /^\d{4}$/ : period === 'week' ? /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/ : /^\d{4}-(0[1-9]|1[0-2])$/;
+  const re = period === 'year' ? /^\d{4}$/ : period === 'week' ? /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/
+    : period === 'day' ? /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/ : /^\d{4}-(0[1-9]|1[0-2])$/;
   const key = period === 'all' ? null : (typeof req.query.key === 'string' && re.test(req.query.key) ? req.query.key : periodKey(period));
   res.set('Cache-Control', 'no-store').json({ enabled: accounts.enabled, period, key, players: ranking.top(50, period, key) });
 };
