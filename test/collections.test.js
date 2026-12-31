@@ -95,6 +95,17 @@ const open = () => createCollections({ dataDir, accounts, log: () => {} });
       n('week', '2026-W53'), n('week', '2027-W01'), n('day', '2026-12-31'), n('day', '2027-01-01'), n('day', '2027-01-02')], [3, 1, 2, 1, 2, 2, 1, 1, 1, 0]);
   }
 
+  // Spieldauer je Spieleranzahl: Anlegen bis Abschluss, nur abgeschlossene Spiele des Zeitraums
+  {
+    const t0 = new Date(2026, 5, 1, 20).getTime(), min = 6e4;
+    const gm = (n, dur, extra) => ({ status: 'done', createdAt: t0, finishedAt: t0 + dur * min, players: [...'abcd'].slice(0, n), dice: [Array(n).fill(0)], ...extra });
+    const cc = { players: [], games: [gm(4, 90), gm(2, 20), gm(2, 40), gm(3, 0), gm(2, 999, { status: 'running' })] };
+    const want = [{ players: 2, games: 2, avgMs: 30 * min }, { players: 4, games: 1, avgMs: 90 * min }];
+    assert.deepStrictEqual(computeStats(cc).durations, want);
+    assert.deepStrictEqual(computeStats(cc, 'day', '2026-06-01').durations, want);
+    assert.deepStrictEqual(computeStats(cc, 'day', '2026-06-02').durations, []);
+  }
+
   // Umbenennen wirkt im Archiv; benutzte Spieler nicht löschbar
   await ok(1, c + '/players/' + a, { name: 'Omi' }); await no(409, 1, c + `/players/${a}/delete`, {});
   assert.strictEqual((await ok(1, c + '/stats')).players[0].name, 'Omi');

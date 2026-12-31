@@ -321,6 +321,19 @@
   }
 
   // ---------------------------------------------------------------- Statistik
+  // Dauer in ms -> „< 1 min“, „42 min“, „1 h 05 min“ (wie in app.js)
+  function fmtDuration(ms) {
+    const min = Math.round(ms / 60000);
+    if (min < 1) return '< 1 min';
+    return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+  }
+  function durations(list) {
+    return h('div', { class: 'durations' }, h('h3', {}, '⏱ Durchschnittliche Spieldauer'),
+      h('table', { class: 'ranking' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Spieleranzahl'), h('th', {}, 'Ø Dauer'), h('th', {}, 'Spiele'))),
+        h('tbody', { 'data-no-i18n': true }, list.map(d => h('tr', {}, [d.players, fmtDuration(d.avgMs), d.games].map(v => h('td', {}, v)))))),
+      h('p', { class: 'hint' }, 'Gemessen vom Anlegen bis zum Abschließen des Spiels, einschließlich Pausen.'));
+  }
   function stats(s) {
     const pick = ([p, l]) => btn(l, () => { statPeriod = p; load(); }, '', { 'aria-pressed': String(statPeriod === p) });
     const earlier = s.years.filter(y => y !== s.thisYear).map(y => [String(y), String(y)]);
@@ -331,7 +344,8 @@
           h('thead', {}, h('tr', {}, h('th', { class: 'rk' }, '#'), h('th', { class: 'nm' }, 'Spieler'),
             h('th', { title: 'Summe je Spiel: (Punkte − Punkte des Letzten) × Spieleranzahl / 10' }, 'Wertung'), h('th', {}, 'Siege'), h('th', {}, 'Spiele'), h('th', {}, 'Ø Punkte'), h('th', {}, 'Best'), h('th', {}, 'Schlechtestes'), h('th', { title: 'Anteil der Runden mit getroffener Ansage' }, 'Treffer'))),
           h('tbody', { 'data-no-i18n': true }, s.players.map((p, i) => h('tr', {}, h('td', { class: 'rk' }, i + 1), h('td', { class: 'nm' }, p.name), h('td', {}, h('b', {}, p.rating)), [p.wins, p.games, p.avg, p.best, p.worst, p.hitRate + ' %'].map(v => h('td', {}, v))))))),
-        h('p', { class: 'hint' }, 'Wertung wie in der Online-Rangliste: je Spiel (Punkte − Punkte des Letzten) × Spieleranzahl / 10. Treffer = Runden mit getroffener Ansage.')]
+        h('p', { class: 'hint' }, 'Wertung wie in der Online-Rangliste: je Spiel (Punkte − Punkte des Letzten) × Spieleranzahl / 10. Treffer = Runden mit getroffener Ansage.'),
+        s.durations.length ? durations(s.durations) : null]
         : h('p', {}, statPeriod === 'all' ? 'Noch keine abgeschlossenen Spiele.' : 'Keine abgeschlossenen Spiele in diesem Zeitraum.')].flat();
   }
 

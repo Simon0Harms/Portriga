@@ -332,6 +332,7 @@
     'Du hast keinen Zugriff mehr auf diese Sammlung.': 'You no longer have access to this collection.',
     'Sieger:': 'Winner:',
     'Ansehen': 'View',
+    'Gemessen vom Anlegen bis zum Abschließen des Spiels, einschließlich Pausen.': 'Measured from creating to finishing the game, including breaks.',
     'Keine abgeschlossenen Spiele in diesem Zeitraum.': 'No finished games in this period.',
     'Noch keine abgeschlossenen Spiele.': 'No finished games yet.',
     'Zum Archiv': 'Back to archive',

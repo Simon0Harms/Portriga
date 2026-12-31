@@ -52,11 +52,17 @@ function missingRounds(g) {
  * period/key wie in der Rangliste (siehe ranking.js); ohne key der laufende Zeitraum. Es zählt der Abschluss des Spiels. */
 function computeStats(c, period = 'all', key = periodKey(period)) {
   const m = new Map();
+  const byCount = new Map();   // Spieleranzahl -> { games, ms }; Dauer = Anlegen bis (erster) Abschluss des Spiels
   let games = 0;
   for (const g of c.games) {
     if (g.status !== 'done') continue;
     if (period !== 'all' && periodKey(period, g.finishedAt) !== key) continue;
     games++;
+    const ms = g.finishedAt - g.createdAt;
+    if (ms > 0) {
+      const d = byCount.get(g.players.length) || { games: 0, ms: 0 };
+      d.games++; d.ms += ms; byCount.set(g.players.length, d);
+    }
     const t = totals(g), top = Math.max(...t), last = Math.min(...t);
     g.players.forEach((pid, i) => {
       let s = m.get(pid);
@@ -74,7 +80,9 @@ function computeStats(c, period = 'all', key = periodKey(period)) {
     return { id: s.id, name: p ? p.name : '?', games: s.games, wins: s.wins, rating: s.rating, best: s.best, worst: s.worst,
       avg: round1(s.points / s.games), hitRate: Math.round(100 * s.hits / s.rounds) };
   }).sort((a, b) => b.rating - a.rating || b.wins - a.wins || b.avg - a.avg || a.name.localeCompare(b.name));
-  return { games, players };
+  const durations = [...byCount].map(([n, d]) => ({ players: n, games: d.games, avgMs: Math.round(d.ms / d.games) }))
+    .sort((a, b) => a.players - b.players);
+  return { games, players, durations };
 }
 
 function createCollections(opts) {
