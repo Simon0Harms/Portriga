@@ -6,6 +6,8 @@
  * ISO-8601, Mo–So) und heute (day). Werte liegen je Konto unter p.years['JJJJ'], p.months['JJJJ-MM'],
  * p.weeks['JJJJ-Www'] bzw. p.days['JJJJ-MM-TT'] (Serverzeit); Spiele vor Einführung
  * eines Zeitraums fehlen in diesem.
+ * Spieldauer: Summe und Anzahl je Zeitraum und Spieleranzahl unter db.durations[Schlüssel][Spieler]
+ * (Schlüssel wie oben, 'all' = ewig) = { games, ms }; ohne Kontobezug.
  * Datei: <dataDir>/ranking.json (atomar per tmp + rename geschrieben). */
 const fs = require('fs');
 const path = require('path');
@@ -83,8 +85,29 @@ function createRanking(opts) {
   /** Platz (1-basiert) je Konto-ID. */
   function ranks() { const m = new Map(); sorted().forEach((p, i) => m.set(p.id, i + 1)); return m; }
 
-  /** results: [{accountId, username, score}] – ein abgeschlossenes Spiel. */
-  function recordGame(results) {
+  function addDuration(ms, playerCount, now) {
+    if (!(ms > 0) || !(playerCount >= 2)) return;
+    db.durations = db.durations || {};
+    for (const period of PERIODS) {
+      const k = periodKey(period, now) || 'all';
+      const byCount = db.durations[k] || (db.durations[k] = {});
+      const d = byCount[playerCount] || (byCount[playerCount] = { games: 0, ms: 0 });
+      d.games += 1;
+      d.ms += Math.round(ms);
+    }
+  }
+  /** Durchschnittliche Spieldauer je Spieleranzahl: [{players, games, avgMs}], aufsteigend nach Spielern. */
+  function durations(period = 'all', key) {
+    if (!PERIODS.includes(period)) period = 'all';
+    const k = period === 'all' ? 'all' : (key || periodKey(period));
+    return Object.entries((db.durations && db.durations[k]) || {})
+      .map(([n, d]) => ({ players: Number(n), games: d.games, avgMs: Math.round(d.ms / d.games) }))
+      .sort((a, b) => a.players - b.players);
+  }
+
+  /** results: [{accountId, username, score}] – ein abgeschlossenes Spiel.
+   * info (optional): { durationMs, playerCount } – gemessene Spielzeit und Zahl der Mitspieler. */
+  function recordGame(results, info) {
     const valid = (results || []).filter(r => r && r.accountId);
     if (valid.length < 2) return false;
     const top = Math.max(...valid.map(r => r.score));
@@ -106,6 +129,7 @@ function createRanking(opts) {
       addResult(p.days[t] || (p.days[t] = emptyStats()), r.score, won, rating);
       p.lastPlayed = now;
     }
+    if (info) addDuration(info.durationMs, info.playerCount || n, now);
     save();
     if (before) {
       const changes = [];
@@ -128,7 +152,7 @@ function createRanking(opts) {
 
   function removeUser(id) { if (db.players[id]) { delete db.players[id]; save(); } }
 
-  return { recordGame, top, ranks, removeUser, file: FILE };
+  return { recordGame, top, durations, ranks, removeUser, file: FILE };
 }
 
 module.exports = { createRanking, gameRating, periodKey, PERIODS };

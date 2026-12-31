@@ -172,6 +172,24 @@ function renderRoomList(list){
 }
 // Gewählter Zeitraum je Tabelle (ewig / laufendes Jahr / laufender Monat / laufende Woche / heute)
 const rankPeriod = { 'ranking-table':'all', 'home-ranking-table':'all', 'lobby-ranking-table':'all' };
+// Spielzeit in ms -> „< 1 min“, „42 min“, „1 h 05 min“
+function fmtDuration(ms){
+  const min = Math.round(ms / 60000);
+  if (min < 1) return '< 1 min';
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+}
+// Durchschnittliche Spieldauer je Spieleranzahl unter der Rangliste (ausgeblendet, solange nichts gemessen wurde)
+function renderDurations(box, list){
+  const tb = box.querySelector('tbody'); tb.innerHTML = '';
+  for (const d of list){
+    const tr = document.createElement('tr');
+    for (const v of [d.players, fmtDuration(d.avgMs), d.games]){
+      const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  }
+  box.classList.toggle('hidden', list.length === 0);
+}
 async function loadRanking(tableId = 'ranking-table', emptyId = 'ranking-empty'){
   const base = (typeof window.__BASE__ === 'string') ? window.__BASE__ : '';
   try {
@@ -186,6 +204,7 @@ async function loadRanking(tableId = 'ranking-table', emptyId = 'ranking-empty')
       tb.appendChild(tr);
     });
     $(emptyId).classList.toggle('hidden', (d.players || []).length > 0);
+    renderDurations($(tableId.replace('-table', '-durations')), d.durations || []);
   } catch (e) { toast('Rangliste konnte nicht geladen werden.'); }
 }
 refreshHomeRanking();

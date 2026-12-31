@@ -353,6 +353,8 @@ select{width:100%;margin-top:.3em;padding:.55em .6em;border-radius:9px;border:1p
 .ranking{width:100%;border-collapse:collapse;font-size:.88rem;margin:.4em 0}
 .ranking th,.ranking td{padding:.3em .4em;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
 .ranking td:nth-child(n+3),.ranking th:nth-child(n+3){text-align:right}
+.durations h3{margin:.9em 0 .2em;font-size:.95rem}
+.durations .ranking td:nth-child(2),.durations .ranking th:nth-child(2){text-align:right}
 select option{background:#0b3d26;color:#fff}
 
 /* Sprachumschaltung DE/EN (Issue #11) */

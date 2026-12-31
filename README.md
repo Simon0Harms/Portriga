@@ -19,6 +19,8 @@ Beim Erstellen eines Raums wählt der Host den Modus (in der Lobby jederzeit än
   `<dataDir>/ranking.json` gespeichert (Wertung, Spiele, Siege, Ø-Punkte, Bestwert). Sortiert wird nach Wertung: je Spiel
   `(Punkte − Punkte des Letzten) × Spieleranzahl / 10` (Letzter = 0), aufsummiert. und ist über „🏅 Rangliste“ bzw.
   `GET /api/ranking` abrufbar (`?period=all|year|month|week|day`, Serverzeit). Setzt aktivierte Benutzerkonten voraus.
+  Darunter steht die durchschnittliche Spieldauer je Spieleranzahl (nur Ranglisten-Spiele). Die Uhr steht, solange
+  der Spieler am Zug offline ist, niemand verbunden ist oder eine Nein-Stimme die nächste Runde anhält.
   Optional (bei der Registrierung oder in den Konto-Einstellungen) schreibt der Matrix-Bot dir im privaten Chat,
   sobald sich dein Ranglistenplatz ändert – auch wenn du von anderen überholt wirst.
 
@@ -60,6 +62,7 @@ server.js          Express + WebSocket, Räume, Bot-Steuerung, Reconnect
 accounts.js        Benutzerkonten: Registrierung per Matrix-DM, Login, Sessions
 announce.js        Ankündigung neuer öffentlicher/Ranglisten-Spiele im Matrix-Raum
 ranking.js         Rangliste für Ranglisten-Räume (data/ranking.json)
+gameclock.js       Messung der Spielzeit (Ø Spieldauer in der Rangliste)
 collections.js     Sammlungen für Offline-Spiele (data/collections/)
 admins.js          Admin-Rolle (data/admins.json), admin-cli.js = Verwaltung per Terminal
 config.js          Laden der Konfiguration (config.json + ENV)
@@ -370,6 +373,8 @@ When creating a room, the host chooses the mode (changeable in the lobby at any 
   `<dataDir>/ranking.json` (rating, games, wins, average points, best score). Sorted by rating: per game
   `(points − points of last place) × number of players / 10` (last place = 0), summed up. and is available via “🏅 Rangliste” or
   `GET /api/ranking` (`?period=all|year|month|week|day`, server time). Requires user accounts to be enabled.
+  Below it, the average game duration per number of players is shown (ranked games only). The clock stops while the
+  player whose turn it is is offline, nobody is connected, or a “no” vote holds up the next round.
   Optionally (at registration or in the account settings) the Matrix bot messages you in your private chat
   whenever your ranking position changes – including when others overtake you.
 
@@ -411,6 +416,7 @@ server.js          Express + WebSocket, rooms, bot control, reconnect
 accounts.js        user accounts: registration via Matrix DM, login, sessions
 announce.js        announcement of new public/ranked games in the Matrix room
 ranking.js         leaderboard for ranked rooms (data/ranking.json)
+gameclock.js       measures playing time (average game duration on the leaderboard)
 collections.js     collections for offline games (data/collections/)
 admins.js          admin role (data/admins.json), admin-cli.js = management via terminal
 config.js          configuration loading (config.json + ENV)

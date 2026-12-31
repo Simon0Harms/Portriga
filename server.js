@@ -9,6 +9,7 @@ const { Game, setRanks, MAX_PLAYERS_LIMIT } = require('./game');
 const { botBid, botCardId } = require('./bots');
 const { createAccounts } = require('./accounts');
 const { createRanking, periodKey, PERIODS } = require('./ranking');
+const gameclock = require('./gameclock');
 const { createAdmins } = require('./admins');
 const { createAnnouncer } = require('./announce');
 const { createCollections } = require('./collections');
@@ -124,7 +125,8 @@ const rankingHandler = (req, res) => {
   const re = period === 'year' ? /^\d{4}$/ : period === 'week' ? /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/
     : period === 'day' ? /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/ : /^\d{4}-(0[1-9]|1[0-2])$/;
   const key = period === 'all' ? null : (typeof req.query.key === 'string' && re.test(req.query.key) ? req.query.key : periodKey(period));
-  res.set('Cache-Control', 'no-store').json({ enabled: accounts.enabled, period, key, players: ranking.top(50, period, key) });
+  res.set('Cache-Control', 'no-store').json({ enabled: accounts.enabled, period, key, players: ranking.top(50, period, key),
+    durations: ranking.durations(period, key) });
 };
 if (BASE) app.get(BASE + '/api/ranking', rankingHandler);
 app.get('/api/ranking', rankingHandler);
@@ -542,6 +544,7 @@ function lobbyView(room) {
 
 function broadcast(room) {
   syncVote(room);
+  gameclock.tick(room);
   // Sitz-/Verbindungsänderung kann eine laufende Kick-Abstimmung entscheiden -> nachgelagert auflösen.
   if (kickOutcome(room)) setImmediate(() => { if (rooms.get(room.code) === room) resolveKick(room); });
   if (muteOutcome(room)) setImmediate(() => { if (rooms.get(room.code) === room) resolveMuteVote(room); });
@@ -602,7 +605,7 @@ function recordRanked(room) {
     return { accountId: seat && seat.accountId, username: p.name, score: p.score };
   });
   try {
-    if (ranking.recordGame(results)) systemChat(room, 'Ergebnis wurde in die Rangliste eingetragen.');
+    if (ranking.recordGame(results, { durationMs: gameclock.tick(room), playerCount: g.players.length })) systemChat(room, 'Ergebnis wurde in die Rangliste eingetragen.');
   } catch (e) { console.warn('Rangliste nicht gespeichert:', e.message); }
 }
 

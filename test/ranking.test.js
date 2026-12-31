@@ -79,5 +79,23 @@ assert.strictEqual(r.top(50, 'year', '1999').length, 0);
   fs.rmSync(d2, { recursive: true, force: true });
 }
 
+// Spieldauer je Spieleranzahl
+{
+  const d3 = fs.mkdtempSync(path.join(os.tmpdir(), 'portriga-rank-'));
+  let r3 = createRanking({ dataDir: d3, log });
+  const res = n => Array.from({ length: n }, (_, i) => ({ accountId: 'p' + i, username: 'P' + i, score: i }));
+  r3.recordGame(res(2));   // ohne Messung
+  assert.deepStrictEqual(r3.durations(), []);
+  r3.recordGame(res(4), { durationMs: 3000000, playerCount: 4 });
+  r3.recordGame(res(2), { durationMs: 600000, playerCount: 2 });
+  r3.recordGame(res(2), { durationMs: 1200000, playerCount: 2 });
+  r3.recordGame(res(2), { durationMs: 1800000, playerCount: 3 });   // ein Konto während des Spiels gelöscht
+  r3 = createRanking({ dataDir: d3, log });
+  const want = [{ players: 2, games: 2, avgMs: 900000 }, { players: 3, games: 1, avgMs: 1800000 }, { players: 4, games: 1, avgMs: 3000000 }];
+  for (const p of ['all', 'year', 'month', 'week', 'day']) assert.deepStrictEqual(r3.durations(p), want, p);
+  assert.deepStrictEqual(r3.durations('day', '1999-01-01'), []);
+  fs.rmSync(d3, { recursive: true, force: true });
+}
+
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('ranking.test.js: OK');
