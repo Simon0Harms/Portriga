@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { buildRoundPlan, maxCardsFor, MIN_PLAYERS, MAX_PLAYERS_LIMIT } = require('./game');
-const { gameRating } = require('./ranking');
+const { gameRating, periodKey, PERIODS } = require('./ranking');
 
 const LIMITS = { collections: 50, players: 200, running: 20, games: 5000, members: 50 };
 
@@ -48,13 +48,14 @@ function missingRounds(g) {
   return out;
 }
 
-/** Statistik je Spieler aus den archivierten Spielen; year optional (z. B. 2026). */
-function computeStats(c, year) {
+/** Statistik je Spieler aus den archivierten Spielen.
+ * period/key wie in der Rangliste (siehe ranking.js); ohne key der laufende Zeitraum. Es zählt der Abschluss des Spiels. */
+function computeStats(c, period = 'all', key = periodKey(period)) {
   const m = new Map();
   let games = 0;
   for (const g of c.games) {
     if (g.status !== 'done') continue;
-    if (year && new Date(g.finishedAt).getFullYear() !== year) continue;
+    if (period !== 'all' && periodKey(period, g.finishedAt) !== key) continue;
     games++;
     const t = totals(g), top = Math.max(...t), last = Math.min(...t);
     g.players.forEach((pid, i) => {
@@ -212,8 +213,11 @@ function createCollections(opts) {
     route('get', '/:id/stats', req => {
       const c = get(req.params.id, req.uid);
       const years = [...new Set(c.games.filter(g => g.status === 'done').map(g => new Date(g.finishedAt).getFullYear()))].sort((a, b) => b - a);
-      const year = /^\d{4}$/.test(req.query.year) ? Number(req.query.year) : null;
-      return { years, year, ...computeStats(c, year) };
+      // ?period=all|year|month|week|day (laufender Zeitraum) oder ?year=JJJJ für ein bestimmtes Jahr
+      const year = /^\d{4}$/.test(req.query.year) ? String(req.query.year) : null;
+      const period = year ? 'year' : PERIODS.includes(req.query.period) ? req.query.period : 'all';
+      const key = year || periodKey(period);
+      return { years, thisYear: Number(periodKey('year')), period, key, ...computeStats(c, period, key) };
     });
     r.get('/:id/events', (req, res) => {
       let c; try { c = get(req.params.id, req.uid); } catch (e) { return res.status(e.status).json({ error: e.message }); }

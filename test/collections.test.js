@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs'), os = require('os'), path = require('path');
 const http = require('http');
 const express = require('express');
-const { createCollections } = require('../collections');
+const { createCollections, computeStats } = require('../collections');
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portriga-col-'));
 const users = [{ id: 1, username: 'Anna' }, { id: 2, username: 'Ben' }, { id: 3, username: 'Cem' }];
@@ -81,6 +81,19 @@ const open = () => createCollections({ dataDir, accounts, log: () => {} });
   assert.deepStrictEqual(s.players.map(p => [p.name, p.games, p.wins, p.avg, p.best, p.worst, p.hitRate, p.rating]), [['Oma', 1, 1, 163, 163, 163, 100, 42.2], ['Opa', 1, 0, -48, -48, -48, 0, 0]]);
   assert.strictEqual((await ok(2, c + '/stats?year=1999')).games, 0);
   assert.strictEqual((await ok(2, c + '/stats?year=' + new Date().getFullYear())).games, 1);
+  for (const p of ['all', 'year', 'month', 'week', 'day']) {
+    const r = await ok(2, c + '/stats?period=' + p);
+    assert.strictEqual(r.period, p); assert.strictEqual(r.games, 1, p);
+  }
+  assert.strictEqual((await ok(2, c + '/stats?period=quatsch')).period, 'all');
+  // Zeitraumgrenzen: Do 31.12.2026, Fr 01.01.2027 (gleiche ISO-Woche), Mo 04.01.2027
+  {
+    const at = (...d) => ({ status: 'done', finishedAt: new Date(...d).getTime(), players: ['x', 'y'], dice: [[1, -1]] });
+    const cc = { players: [], games: [at(2026, 11, 31, 23, 59), at(2027, 0, 1, 0, 0), at(2027, 0, 4, 12)] };
+    const n = (p, k) => computeStats(cc, p, k).games;
+    assert.deepStrictEqual([n('all'), n('year', '2026'), n('year', '2027'), n('month', '2026-12'), n('month', '2027-01'),
+      n('week', '2026-W53'), n('week', '2027-W01'), n('day', '2026-12-31'), n('day', '2027-01-01'), n('day', '2027-01-02')], [3, 1, 2, 1, 2, 2, 1, 1, 1, 0]);
+  }
 
   // Umbenennen wirkt im Archiv; benutzte Spieler nicht löschbar
   await ok(1, c + '/players/' + a, { name: 'Omi' }); await no(409, 1, c + `/players/${a}/delete`, {});

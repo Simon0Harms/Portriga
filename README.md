@@ -29,7 +29,8 @@ Angemeldete Benutzer schreiben am Tisch gespielte Partien unter `sammlungen.html
 - Beliebig viele **private Sammlungen** (z. B. Familie, Verein) mit eigenen Spielern, eigenem Archiv und eigener Statistik.
 - **Teilen** per Benutzername: Freigegebene Konten legen Spieler an, starten Spiele und tragen gleichzeitig Ergebnisse ein;
   Änderungen erscheinen sofort auf allen Geräten (Server-Sent Events).
-- **Abschließen** legt ein vollständig eingetragenes Spiel ins Archiv. Die Statistik wird aus dem Archiv berechnet (gesamt und je Jahr).
+- **Abschließen** legt ein vollständig eingetragenes Spiel ins Archiv. Die Statistik wird aus dem Archiv berechnet (ewig, dieses Jahr, dieser Monat, diese Woche, heute und
+  frühere Jahre); maßgeblich ist, wann das Spiel abgeschlossen wurde.
 - Nur der Besitzer darf umbenennen, teilen, löschen und archivierte Spiele korrigieren. Wird sein Konto gelöscht, geht eine
   geteilte Sammlung an das am längsten freigegebene Mitglied über, eine nicht geteilte wird gelöscht.
 
@@ -383,7 +384,8 @@ Signed-in users record games played at the table at `sammlungen.html` (home page
 - Any number of **private collections** (e.g. family, club), each with its own players, archive and statistics.
 - **Sharing** by username: accounts with access add players, start games and enter results at the same time;
   changes appear on all devices immediately (server-sent events).
-- **Finishing** moves a completely entered game to the archive. Statistics are computed from the archive (overall and per year).
+- **Finishing** moves a completely entered game to the archive. Statistics are computed from the archive (all time, this year, this
+  month, this week, today and earlier years), based on when the game was finished.
 - Only the owner can rename, share, delete and correct archived games. If the owner's account is deleted, a shared
   collection passes to the longest-standing member; an unshared one is deleted.
 

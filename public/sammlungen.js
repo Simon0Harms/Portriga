@@ -11,7 +11,8 @@
   let source = null;       // EventSource der Sammlung
   let seats = null;        // null = kein Dialog offen, sonst Spieler-IDs in Sitzordnung
   let scoreView = 'now';
-  let statYear = '';
+  const PERIODS = [['all', 'Ewig'], ['year', 'Dieses Jahr'], ['month', 'Dieser Monat'], ['week', 'Diese Woche'], ['day', 'Heute']];
+  let statPeriod = 'all';  // Zeitraum der Statistik: Schlüssel aus PERIODS oder ein früheres Jahr ('2025')
   const viewRound = {};    // Spiel-ID -> angezeigte Runde (nur dieses Gerät)
   const pending = new Map(); // "<sid>|<gid>|<runde>|<sitz>" -> noch nicht gespeicherter Wert
 
@@ -69,7 +70,7 @@
         return;
       }
       const c = await api('/' + sid);
-      const extra = tab === 'statistik' ? await api(`/${sid}/stats${statYear ? '?year=' + statYear : ''}`)
+      const extra = tab === 'statistik' ? await api(`/${sid}/stats?${/^\d+$/.test(statPeriod) ? 'year' : 'period'}=${statPeriod}`)
         : tab === 'spiel' ? c.running.find(g => g.id === gid) || await api(`/${sid}/games/${gid}`) : null;
       if (no !== loadNo) return;        // inzwischen wurde etwas Neueres angefordert
       col = c; listen(sid);
@@ -321,16 +322,17 @@
 
   // ---------------------------------------------------------------- Statistik
   function stats(s) {
-    const pick = (y, l) => btn(l, () => { statYear = y; load(); }, '', { 'aria-pressed': String(statYear === y) });
+    const pick = ([p, l]) => btn(l, () => { statPeriod = p; load(); }, '', { 'aria-pressed': String(statPeriod === p) });
+    const earlier = s.years.filter(y => y !== s.thisYear).map(y => [String(y), String(y)]);
     return [h('h2', {}, 'Statistik'),
-      s.years.length > 1 || statYear ? h('div', { class: 'col-tabs' }, pick('', 'Gesamt'), s.years.map(y => pick(String(y), String(y)))) : null,
+      h('div', { class: 'col-tabs' }, [...PERIODS, ...earlier].map(pick)),
       s.games ? [h('p', { class: 'hint' }, `Ausgewertete Spiele: ${s.games}`),
         h('div', { class: 'scroll' }, h('table', { class: 'ranking' },
           h('thead', {}, h('tr', {}, h('th', { class: 'rk' }, '#'), h('th', { class: 'nm' }, 'Spieler'),
             h('th', { title: 'Summe je Spiel: (Punkte − Punkte des Letzten) × Spieleranzahl / 10' }, 'Wertung'), h('th', {}, 'Siege'), h('th', {}, 'Spiele'), h('th', {}, 'Ø Punkte'), h('th', {}, 'Best'), h('th', {}, 'Schlechtestes'), h('th', { title: 'Anteil der Runden mit getroffener Ansage' }, 'Treffer'))),
           h('tbody', { 'data-no-i18n': true }, s.players.map((p, i) => h('tr', {}, h('td', { class: 'rk' }, i + 1), h('td', { class: 'nm' }, p.name), h('td', {}, h('b', {}, p.rating)), [p.wins, p.games, p.avg, p.best, p.worst, p.hitRate + ' %'].map(v => h('td', {}, v))))))),
         h('p', { class: 'hint' }, 'Wertung wie in der Online-Rangliste: je Spiel (Punkte − Punkte des Letzten) × Spieleranzahl / 10. Treffer = Runden mit getroffener Ansage.')]
-        : h('p', {}, 'Noch keine abgeschlossenen Spiele.')].flat();
+        : h('p', {}, statPeriod === 'all' ? 'Noch keine abgeschlossenen Spiele.' : 'Keine abgeschlossenen Spiele in diesem Zeitraum.')].flat();
   }
 
   // ---------------------------------------------------------------- Spieler, Freigaben
@@ -358,7 +360,7 @@
         : btn('Sammlung verlassen', () => { if (confirm('Diese Sammlung verlassen? Du verlierst den Zugriff.')) act(async () => { const id = col.id; listen(null); await api(`/${id}/leave`, {}); go(); }); }, 'danger')].flat();
   }
 
-  window.addEventListener('hashchange', () => { const { tab } = route(); seats = null; if (tab !== 'statistik') statYear = ''; load(); });
+  window.addEventListener('hashchange', () => { const { tab } = route(); seats = null; if (tab !== 'statistik') statPeriod = 'all'; load(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (pending.size) flush(); else if (col) load(); } });
   load();
 })();
